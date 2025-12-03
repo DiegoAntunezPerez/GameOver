@@ -31,7 +31,7 @@ const loginUser = async (req, res, next) => {
       const token = generateToken(user._id, user.email)
       return res.status(200).json(token)
     } else {
-      res.status(400).json('Usuario o contraseña incorrecta')
+      return res.status(400).json('Usuario o contraseña incorrecta')
     }
   } catch (error) {
     return res.status(400).json('Error en el login')
@@ -50,6 +50,15 @@ const getUserById = async (req, res) => {
   }
 }
 
+const getAllUsers = async (req, res, next) => {
+  try {
+    const users = await User.find().select('-password');
+    return res.status(200).json(users);
+  } catch (error) {
+    next(error);
+  }
+};
+
 const editUser = async (req, res, next) => {
   try {
     const { id } = req.params
@@ -61,7 +70,7 @@ const editUser = async (req, res, next) => {
     const oldUser = await User.findById(id)
     if (!oldUser) return res.status(404).json('Usuario no encontrado')
     if (req.file) {
-      if (oldUser.image) await deleteFile(oldUser.image)
+      if (oldUser.imageId) await deleteFile(oldUser.imageId)
       updateData.image = req.file.path
       updateData.imageId = req.file.filename
     }
@@ -97,39 +106,26 @@ const updateUserRole = async (req, res, next) => {
   }
 }
 
-const addFavorite = async (req, res, next) => {
+const updateFavorite = async (req, res, next) => {
   try {
-    const { id, gameId } = req.params
+    const { id, gameId, action } = req.params
     if (req.user.role !== 'admin' && req.user._id.toString() !== id) {
       return res.status(403).json('No puedes editar esta cuenta')
     }
-    const updated = await User.findByIdAndUpdate(
-      id,
-      { $addToSet: { favorites: gameId } },
-      { new: true }
-    ).select('-password')
-    if (!updated) return res.status(404).json('Usuario no encontrado')
-    return res.status(200).json(updated)
-  } catch (e) {
-    return next(e)
-  }
-}
 
-const removeFavorite = async (req, res, next) => {
-  try {
-    const { id, gameId } = req.params
-    if (req.user.role !== 'admin' && req.user._id.toString() !== id) {
-      return res.status(403).json('No puedes editar esta cuenta')
-    }
-    const updated = await User.findByIdAndUpdate(
-      id,
-      { $pull: { favorites: gameId } },
-      { new: true }
-    ).select('-password')
+    const update = action === "add"
+      ? { $addToSet: { favorites: gameId } }
+      : { $pull: { favorites: gameId } };
+      
+
+    const updated = await User.findByIdAndUpdate(id, update, {
+    new: true 
+    }).select('-password')
+
     if (!updated) return res.status(404).json('Usuario no encontrado')
     return res.status(200).json(updated)
   } catch (e) {
-    return next(e)
+    next(e)
   }
 }
 
@@ -142,12 +138,12 @@ const deleteUser = async (req, res, next) => {
 
     const user = await User.findById(id)
     if (!user) return res.status(404).json('Usuario no encontrado')
-    if (user.image) await deleteFile(user.image)
+    if (user.imageId) await deleteFile(user.imageId)
 
     await User.findByIdAndDelete(id)
     return res.status(200).json('Usuario eliminado correctamente')
   } catch (error) {
-    return next(error)
+    next (error)
   }
 }
 
@@ -155,9 +151,9 @@ module.exports = {
   registerUser,
   loginUser,
   getUserById,
+  getAllUsers,
   editUser,
   updateUserRole,
   deleteUser,
-  addFavorite,
-  removeFavorite
+  updateFavorite,
 }

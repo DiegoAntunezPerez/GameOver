@@ -9,19 +9,19 @@ const {
   loginUser,
   getUserById,
   editUser,
+  getAllUsers,
   deleteUser,
   updateUserRole,
-  addFavorite,
-  removeFavorite
+  updateFavorite
 } = require('../controllers/user')
 
 router.post('/register', upload.single('image'), registerUser)
 router.post('/login', loginUser)
 router.get('/:id', isAuth, getUserById)
+router.get('/', isAuth, isAdmin, getAllUsers);
 router.put('/:id', isAuth, upload.single('image'), editUser)
 router.patch('/:id/role', isAuth, isAdmin, updateUserRole)
-router.post('/:id/favorites/:gameId', isAuth, addFavorite)
-router.delete('/:id/favorites/:gameId', isAuth, removeFavorite)
-router.delete('/:id', isAuth, isAdmin, deleteUser)
+router.put('/:id/favorites/:gameId/:action', isAuth, updateFavorite)
+router.delete('/:id', isAuth, deleteUser)
 
 module.exports = router

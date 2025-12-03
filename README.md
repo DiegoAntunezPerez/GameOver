@@ -31,26 +31,25 @@
 
 #### USERS
 
-| Método | Endpoint                         | Descripción                |
-| ------ | -------------------------------- | -------------------------- |
-| POST   | /api/users/register              | Registro de usuario        |
-| POST   | /api/users/login                 | Login y obtención de token |
-| GET    | /api/users/:id                   | Obtener usuario por ID     |
-| PUT    | /api/users/:id                   | Editar usuario             |
-| PATCH  | /api/users/:id/role              | Cambiar rol (solo admin)   |
-| DELETE | /api/users/:id                   | Eliminar usuario           |
-| POST   | /api/users/:id/favorites/:gameId | Añadir favorito            |
-| DELETE | /api/users/:id/favorites/:gameId | Eliminar favorito          |
+| Método | Endpoint                                 | Descripción                | Protection      |
+| ------ | ---------------------------------------- | -------------------------- | --------------- |
+| POST   | /api/users/register                      | Registro de usuario        | Pública         |
+| POST   | /api/users/login                         | Login y obtención de token | Pública         |
+| GET    | /api/users/:id                           | Obtener usuario por ID     | isAuth          |
+| PUT    | /api/users/:id                           | Editar usuario             | isAuth          |
+| PATCH  | /api/users/:id/role                      | Cambiar rol (solo admin)   | isAuth, isAdmin |
+| PUT    | /api/users/:id/favorites/:gameId/:action | Añadir favorito            | isAuth          |
+| DELETE | /api/users/:id                           | Eliminar usuario           | isAuth          |
 
 #### GAMES
 
-| Método | Endpoint       | Descripción                 |
-| ------ | -------------- | --------------------------- |
-| GET    | /api/games     | Listar juegos               |
-| GET    | /api/games/:id | Obtener juego por ID        |
-| POST   | /api/games     | Crear juego (solo admin)    |
-| PUT    | /api/games/:id | Editar juego (solo admin)   |
-| DELETE | /api/games/:id | Eliminar juego (solo admin) |
+| Método | Endpoint       | Descripción                 | Protection      |
+| ------ | -------------- | --------------------------- | --------------- |
+| GET    | /api/games     | Listar juegos               | Pública         |
+| GET    | /api/games/:id | Obtener juego por ID        | Pública         |
+| POST   | /api/games     | Crear juego (solo admin)    | isAuth, isAdmin |
+| PUT    | /api/games/:id | Editar juego (solo admin)   | isAuth, isAdmin |
+| DELETE | /api/games/:id | Eliminar juego (solo admin) | isAuth, isAdmin |
 
 ### Rutas Generales
 
@@ -83,6 +82,11 @@ git clone https://github.com/DiegoAntunezPerez/GameOver.git
 2. Instalar dependencias con `npm install`.
 3. Configurar variables de entorno (.env).
 4. Ejecutar `npm run dev`.
+
+## Usuario ADMIN:
+
+    "email": "diego@gmail.com",
+    "password": "1234diego"
 
 ## Estructura del proyecto
 

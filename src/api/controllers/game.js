@@ -46,17 +46,15 @@ const getAllGames = async (req, res, next) => {
 
 const editGame = async (req, res, next) => {
   try {
-    if (req.user.role !== 'admin') {
-      return res
-        .status(403)
-        .json('Acceso denegado: solo un admin puede editar juegos')
-    }
     const { id } = req.params
     const updateData = { ...req.body }
+
     const oldGame = await Game.findById(id)
     if (!oldGame) return res.status(404).json('Juego no encontrado')
+
     if (req.file) {
-      if (oldGame.image) await deleteFile(oldGame.image)
+      if (oldGame.imageId) await deleteFile(oldGame.imageId)
+
       updateData.image = req.file.path
       updateData.imageId = req.file.filename
     }
@@ -65,6 +63,7 @@ const editGame = async (req, res, next) => {
       new: true,
       runValidators: true
     })
+
     if (!gameUpdated) return res.status(404).json('Juego no encontrado')
     return res.status(200).json(gameUpdated)
   } catch (error) {
@@ -77,7 +76,7 @@ const deleteGame = async (req, res, next) => {
     const { id } = req.params
     const game = await Game.findById(id)
     if (!game) return res.status(404).json('Juego no encontrado')
-    if (game.image) await deleteFile(game.image)
+    if (game.imageId) await deleteFile(game.imageId)
 
     await Game.findByIdAndDelete(id)
     return res.status(200).json('Juego eliminado')
